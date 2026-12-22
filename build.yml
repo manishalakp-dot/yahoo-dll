@@ -1,0 +1,33 @@
+name: Build ASCII.dll
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC Developer Shell
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86 # change to x64 for 64-bit AmiBroker
+
+      - name: Build ASCII.dll
+        shell: cmd
+        run: msbuild ASCII.vcxproj /p:Configuration=Release /p:Platform=Win32 /t:Rebuild
+        # For 64-bit: /p:Platform=x64 (and match PlatformToolset if needed)
+
+      - name: Upload ASCII.dll artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASCII-dll
+          path: |
+            Release/ASCII.dll
+            x64/Release/ASCII.dll
+          if-no-files-found: error
